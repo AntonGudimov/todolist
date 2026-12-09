@@ -44,12 +44,15 @@ func (s *Service) ForgotPassword(ctx context.Context, cmd ForgotPasswordCommand)
 		s.config.AuthPublicUrl,
 		url.QueryEscape(forgotPasswordResult.Token),
 	)
-	s.emailSender.SendForgotPasswordEmail(
+	sendEmailError := s.emailSender.SendForgotPasswordEmail(
 		ctx,
 		user.Email,
 		int(s.config.PasswordResetTokenTTL.Minutes()),
 		resetURL,
 	)
+	if sendEmailError != nil {
+		return ForgotPasswordResult{}, sendEmailError
+	}
 	return forgotPasswordResult, nil
 }
 

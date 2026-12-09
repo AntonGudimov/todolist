@@ -62,9 +62,10 @@ func (s *AuthServiceSuite) TestRegisterUserAlreadyExistErr() {
 		Email:    "test email",
 		Password: "test password",
 	}
-	s.service.Register(
+	_, registerErr := s.service.Register(
 		s.ctx, createUserCommand,
 	)
+	s.Require().NoError(registerErr)
 
 	registerResult, err := s.service.Register(
 		s.ctx, createUserCommand,

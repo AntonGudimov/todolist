@@ -89,11 +89,12 @@ func writeKeyMetadata(t *testing.T, dir string, algorithm domain.Algorithm) {
 	}
 	data, err := json.Marshal(keyMetadata)
 	require.NoError(t, err)
-	os.WriteFile(
+	writeFileErr := os.WriteFile(
 		filepath.Join(dir, "metadata.json"),
 		data,
 		0600,
 	)
+	require.NoError(t, writeFileErr)
 }
 
 func assertPrivateKeyEqual(t *testing.T, expectedKey crypto.PrivateKey, actualKey crypto.PrivateKey) {

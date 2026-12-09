@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"log"
 	"os"
 
@@ -30,7 +31,13 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer m.Close()
+	defer func() {
+		sourceErr, databaseErr := m.Close()
+
+		if err := errors.Join(sourceErr, databaseErr); err != nil {
+			log.Printf("failed to close migration resources: %v", err)
+		}
+	}()
 
 	if err := m.Up(); err != nil && err != migrate.ErrNoChange {
 		log.Fatal(err)
