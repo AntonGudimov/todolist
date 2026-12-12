@@ -1,6 +1,6 @@
 # TodoList
 
-The TodoList system issues and verifies user access tokens across microservices, with the IAM service acting as the token issuer.
+TodoList is an application for creating todo lists. The IAM service authenticates and authorizes users and issues **Access Tokens** for relying services to verify.
 
 ## Language
 

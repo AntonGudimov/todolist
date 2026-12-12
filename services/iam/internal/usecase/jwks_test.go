@@ -2,17 +2,28 @@ package usecase
 
 import (
 	"context"
+	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/x509"
 	"encoding/base64"
+	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"math/big"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
+	"todolist/internal/configs"
 	"todolist/internal/domain"
+	infrastructurejwt "todolist/internal/infrastructure/jwt"
 	"todolist/internal/testutil/fakes"
 
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -128,4 +139,128 @@ func TestJWKSServiceGetJWKSUnsupportedPublicKeyErr(t *testing.T) {
 
 	_, err := service.GetJWKS(context.Background())
 	assert.Error(t, err)
+}
+
+func TestJWKSServiceGetJWKSVerifiesTokensAcrossKeyRotation(t *testing.T) {
+	keysDir := t.TempDir()
+	rsaPrivate, err := rsa.GenerateKey(rand.Reader, 2048)
+	require.NoError(t, err)
+	ecdsaPrivate, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
+	require.NoError(t, err)
+	writeTestKeyDir(t, keysDir, "rsa-2026-08", domain.AlgorithmRS256, rsaPrivate)
+	writeTestKeyDir(t, keysDir, "ecdsa-2026-07", domain.AlgorithmES384, ecdsaPrivate)
+	require.NoError(t, os.WriteFile(filepath.Join(keysDir, "active"), []byte("rsa-2026-08"), 0600))
+
+	keyStore, err := infrastructurejwt.NewFileKeyStore(keysDir)
+	require.NoError(t, err)
+	jwtService := infrastructurejwt.NewJWTService(keyStore, &configs.JWTConfig{
+		Issuer:   "iam",
+		TokenTTL: 15 * time.Minute,
+	})
+
+	userID := uuid.New()
+	rsaToken, err := jwtService.CreateAccessToken(userID)
+	require.NoError(t, err)
+
+	// Rotate the signing key from RSA to ECDSA while retaining the RSA public key.
+	require.NoError(t, os.WriteFile(filepath.Join(keysDir, "active"), []byte("ecdsa-2026-07"), 0600))
+	require.NoError(t, keyStore.Reload())
+	ecdsaToken, err := jwtService.CreateAccessToken(userID)
+	require.NoError(t, err)
+
+	keySet, err := NewJWKSService(keyStore).GetJWKS(context.Background())
+	require.NoError(t, err)
+	require.Len(t, keySet.Keys, 2)
+
+	for _, tokenString := range []string{rsaToken, ecdsaToken} {
+		token, parseErr := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
+			kid, _ := token.Header["kid"].(string)
+			for _, jwk := range keySet.Keys {
+				if jwk.Kid == kid && jwk.Alg == token.Method.Alg() {
+					return publicKeyFromJWK(t, jwk), nil
+				}
+			}
+			return nil, errors.New("no matching key in JWKS")
+		}, jwt.WithIssuer("iam"))
+		require.NoError(t, parseErr)
+		assert.True(t, token.Valid)
+		subject, subErr := token.Claims.GetSubject()
+		require.NoError(t, subErr)
+		assert.Equal(t, userID.String(), subject)
+	}
+}
+
+func writeTestKeyDir(t *testing.T, root, id string, alg domain.Algorithm, privateKey crypto.PrivateKey) {
+	t.Helper()
+	dir := filepath.Join(root, id)
+	require.NoError(t, os.Mkdir(dir, 0755))
+
+	privDER, err := x509.MarshalPKCS8PrivateKey(privateKey)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "private.key"), pem.EncodeToMemory(&pem.Block{
+		Type:  "PRIVATE KEY",
+		Bytes: privDER,
+	}), 0600))
+
+	var pub crypto.PublicKey
+	switch k := privateKey.(type) {
+	case *rsa.PrivateKey:
+		pub = &k.PublicKey
+	case *ecdsa.PrivateKey:
+		pub = &k.PublicKey
+	}
+	pubDER, err := x509.MarshalPKIXPublicKey(pub)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "public.key"), pem.EncodeToMemory(&pem.Block{
+		Type:  "PUBLIC KEY",
+		Bytes: pubDER,
+	}), 0600))
+
+	meta, err := json.Marshal(map[string]string{"algorithm": string(alg)})
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "metadata.json"), meta, 0600))
+}
+
+func publicKeyFromJWK(t *testing.T, jwk JWK) crypto.PublicKey {
+	t.Helper()
+	switch jwk.Kty {
+	case "RSA":
+		nBytes, err := base64.RawURLEncoding.DecodeString(jwk.N)
+		require.NoError(t, err)
+		eBytes, err := base64.RawURLEncoding.DecodeString(jwk.E)
+		require.NoError(t, err)
+		return &rsa.PublicKey{
+			N: new(big.Int).SetBytes(nBytes),
+			E: int(new(big.Int).SetBytes(eBytes).Int64()),
+		}
+	case "EC":
+		var curve elliptic.Curve
+		switch jwk.Crv {
+		case "P-224":
+			curve = elliptic.P224()
+		case "P-256":
+			curve = elliptic.P256()
+		case "P-384":
+			curve = elliptic.P384()
+		case "P-521":
+			curve = elliptic.P521()
+		default:
+			t.Fatalf("unsupported curve %s", jwk.Crv)
+		}
+		coordSize := (curve.Params().BitSize + 7) / 8
+		xBytes, err := base64.RawURLEncoding.DecodeString(jwk.X)
+		require.NoError(t, err)
+		yBytes, err := base64.RawURLEncoding.DecodeString(jwk.Y)
+		require.NoError(t, err)
+		point := make([]byte, 1+2*coordSize)
+		point[0] = 4
+		copy(point[1+coordSize-len(xBytes):1+coordSize], xBytes)
+		copy(point[1+2*coordSize-len(yBytes):], yBytes)
+		pub, err := ecdsa.ParseUncompressedPublicKey(curve, point)
+		require.NoError(t, err)
+		return pub
+	default:
+		t.Fatalf("unsupported kty %s", jwk.Kty)
+		return nil
+	}
 }
