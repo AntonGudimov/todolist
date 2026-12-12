@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: services/${{ matrix.service }}/go.sum
 
       - name: Check formatting
-        run: make fmt-${{ matrix.service }}
+        run: make fmt-check-${{ matrix.service }}
       
       - name: Vet
         run: make vet-${{ matrix.service }}

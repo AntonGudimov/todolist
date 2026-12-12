@@ -13,3 +13,7 @@ Default vocabulary: the five canonical triage roles map to identically-named Git
 ### Domain docs
 
 Single-context layout: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Coding standards
+
+Read `CODING_STANDARDS.md` when reviewing code or writing tests.
