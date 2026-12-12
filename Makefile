@@ -1,16 +1,10 @@
-.PHONY: fmt fmt-iam fmt-check fmt-check-iam vet vet-iam lint lint-iam test test-iam
+.PHONY: fmt fmt-iam vet vet-iam lint lint-iam test test-iam
 
 
 fmt:
 	$(MAKE) fmt-iam
 
 fmt-iam:
-	cd services/iam && gofmt -w .
-
-fmt-check:
-	$(MAKE) fmt-check-iam
-
-fmt-check-iam:
 	cd services/iam && files=$$(gofmt -l .) && [ -z "$$files" ] || { printf 'Unformatted Go files:\n%s\n' "$$files"; exit 1; }
 
 vet:
