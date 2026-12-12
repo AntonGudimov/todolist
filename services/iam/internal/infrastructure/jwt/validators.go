@@ -20,7 +20,7 @@ func validateKey(key *domain.Key) error {
 		if rsaValidationErr != nil {
 			return rsaValidationErr
 		}
-	case domain.AlgorithmES224, domain.AlgorithmES256, domain.AlgorithmES384, domain.AlgorithmES521:
+	case domain.AlgorithmES224, domain.AlgorithmES256, domain.AlgorithmES384, domain.AlgorithmES512:
 		ecdsaPrivateKey, ok := key.PrivateKey.(*ecdsa.PrivateKey)
 		if !ok {
 			return fmt.Errorf("algorithm %s requires ES key: %w", key.Algorithm, domain.ErrPrivateKeyNotECDSA)

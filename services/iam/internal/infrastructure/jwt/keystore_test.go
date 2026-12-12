@@ -227,3 +227,41 @@ func TestKeyStoreGetActvikeKeyOk(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, key, signingKey)
 }
+
+func TestKeyStoreGetVerificationKeysActiveFirstThenSortedByID(t *testing.T) {
+	activeKeyPair := GenerateRsaKey(t, 2048)
+	ecdsaKeyPair := generateEcdsaKey(t, elliptic.P384())
+	newRsaKeyPair := GenerateRsaKey(t, 2048)
+
+	activeKey := domain.Key{
+		ID:         "rsa-2026-08",
+		Algorithm:  domain.AlgorithmRS256,
+		PrivateKey: activeKeyPair.PrivateKey,
+		PublicKey:  activeKeyPair.PublicKey,
+	}
+	ecdsaKey := domain.Key{
+		ID:         "ecdsa-2026-07",
+		Algorithm:  domain.AlgorithmES384,
+		PrivateKey: ecdsaKeyPair.PrivateKey,
+		PublicKey:  ecdsaKeyPair.PublicKey,
+	}
+	newRsaKey := domain.Key{
+		ID:         "rsa-2026-09",
+		Algorithm:  domain.AlgorithmRS256,
+		PrivateKey: newRsaKeyPair.PrivateKey,
+		PublicKey:  newRsaKeyPair.PublicKey,
+	}
+	keyStore := FileKeyStore{
+		signingKeyID: activeKey.ID,
+		keys: map[string]domain.Key{
+			newRsaKey.ID: newRsaKey,
+			ecdsaKey.ID:  ecdsaKey,
+			activeKey.ID: activeKey,
+		},
+	}
+
+	keys, err := keyStore.GetVerificationKeys()
+	require.NoError(t, err)
+	require.Len(t, keys, 3)
+	assert.Equal(t, []string{activeKey.ID, ecdsaKey.ID, newRsaKey.ID}, []string{keys[0].ID, keys[1].ID, keys[2].ID})
+}

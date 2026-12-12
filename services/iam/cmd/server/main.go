@@ -16,6 +16,7 @@ import (
 	"todolist/internal/scheduler/jobs"
 	"todolist/internal/transport/http"
 	"todolist/internal/transport/http/health"
+	"todolist/internal/transport/http/jwks"
 	v1Auth "todolist/internal/transport/http/v1/auth"
 	"todolist/internal/usecase"
 
@@ -62,12 +63,14 @@ func main() {
 	)
 	authHandlerV1 := v1Auth.NewAuthHandler(authService, logger)
 	healthHandler := health.NewHealthHandler()
+	jwksService := usecase.NewJWKSService(keyStore)
+	jwksHandler := jwks.NewJWKSHandler(jwksService, logger)
 
 	emailVerificationCleanUp := usecase.NewEmailVerificationCleanup(uow, config.EmailVerifcationCleanup, logger)
 	paswordResetTokenCleanUp := usecase.NewPasswordResetCleanup(uow, config.PasswordResetTokenCleanUpConfig, logger)
 	refreshTokenCleanup := usecase.NewRefreshTokenCleanup(uow, config.RefreshTokenCleanUpConfig, logger)
 
-	httpApp := http.NewApp(config.Host, logger, authHandlerV1, healthHandler, config.ShutdownTimeout/3)
+	httpApp := http.NewApp(config.Host, logger, authHandlerV1, healthHandler, jwksHandler, config.ShutdownTimeout/3)
 	jobs := []scheduler.Job{
 		jobs.GetKeyReloaderJob(ctx, keyStore, config.KeyReloader, logger),
 		jobs.GetEmailVerificationCleanUpJob(ctx, emailVerificationCleanUp, config.EmailVerifcationCleanup, logger),

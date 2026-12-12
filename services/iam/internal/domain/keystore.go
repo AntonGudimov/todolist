@@ -13,7 +13,7 @@ const (
 	AlgorithmES224 Algorithm = "ES224"
 	AlgorithmES256 Algorithm = "ES256"
 	AlgorithmES384 Algorithm = "ES384"
-	AlgorithmES521 Algorithm = "ES521"
+	AlgorithmES512 Algorithm = "ES512"
 )
 
 type Key struct {
@@ -25,5 +25,6 @@ type Key struct {
 
 type KeyStore interface {
 	GetSigningKey() (Key, error)
+	GetVerificationKeys() ([]Key, error)
 	Reload() error
 }

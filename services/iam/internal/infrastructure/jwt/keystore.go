@@ -1,9 +1,11 @@
 package jwt
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"todolist/internal/domain"
 )
@@ -65,4 +67,26 @@ func (ks *FileKeyStore) GetSigningKey() (domain.Key, error) {
 
 	key := ks.keys[ks.signingKeyID]
 	return key, nil
+}
+
+func (ks *FileKeyStore) GetVerificationKeys() ([]domain.Key, error) {
+	ks.mu.RLock()
+	defer ks.mu.RUnlock()
+
+	retired := make([]domain.Key, 0, len(ks.keys))
+	for _, key := range ks.keys {
+		if key.ID != ks.signingKeyID {
+			retired = append(retired, key)
+		}
+	}
+	slices.SortFunc(retired, func(a, b domain.Key) int {
+		return cmp.Compare(a.ID, b.ID)
+	})
+
+	keys := make([]domain.Key, 0, len(ks.keys))
+	if activeKey, ok := ks.keys[ks.signingKeyID]; ok {
+		keys = append(keys, activeKey)
+	}
+	keys = append(keys, retired...)
+	return keys, nil
 }

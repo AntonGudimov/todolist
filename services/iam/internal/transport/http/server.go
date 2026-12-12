@@ -8,6 +8,7 @@ import (
 	"time"
 	"todolist/internal/configs"
 	"todolist/internal/transport/http/health"
+	"todolist/internal/transport/http/jwks"
 	"todolist/internal/transport/http/middleware"
 	v1 "todolist/internal/transport/http/v1"
 	v1Auth "todolist/internal/transport/http/v1/auth"
@@ -26,10 +27,11 @@ func NewApp(
 	logger *slog.Logger,
 	authHandlerV1 *v1Auth.AuthHandler,
 	healthHandler *health.HealthHandler,
+	jwksHandler *jwks.JWKSHandler,
 	shutdownTimeout time.Duration,
 ) *App {
 	router := gin.New()
-	registerRouters(router, logger, authHandlerV1, healthHandler)
+	registerRouters(router, logger, authHandlerV1, healthHandler, jwksHandler)
 	return &App{
 		logger: logger.With(slog.String("component", "http server")),
 		server: &http.Server{
@@ -60,10 +62,17 @@ func registerRouters(
 	logger *slog.Logger,
 	authHandlerV1 *v1Auth.AuthHandler,
 	healthHandler *health.HealthHandler,
+	jwksHandler *jwks.JWKSHandler,
 ) {
 	router.Use(gin.Recovery())
 
 	router.GET("/health", healthHandler.Health)
+	router.GET(
+		"/.well-known/jwks.json",
+		middleware.RequestIDMiddleware(),
+		middleware.SlogMiddleware(logger),
+		jwksHandler.JWKS,
+	)
 
 	api := router.Group("/api")
 	api.Use(middleware.RequestIDMiddleware())
