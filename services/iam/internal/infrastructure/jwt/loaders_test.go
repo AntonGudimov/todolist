@@ -57,9 +57,9 @@ func TestLoadKeyFromDirOk(t *testing.T) {
 			keyPair:      generateEcdsaKey(t, elliptic.P384()),
 		},
 		{
-			name:         "ecdsa 521",
+			name:         "ecdsa 512",
 			keyID:        "ecdsa-2026-08",
-			keyAlgorithm: domain.AlgorithmES521,
+			keyAlgorithm: domain.AlgorithmES512,
 			keyPair:      generateEcdsaKey(t, elliptic.P521()),
 		},
 	}

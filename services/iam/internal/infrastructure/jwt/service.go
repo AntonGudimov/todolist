@@ -57,7 +57,7 @@ func getSigningMethod(keyAlgorithm domain.Algorithm) (jwt.SigningMethod, error) 
 		return jwt.SigningMethodES256, nil
 	case domain.AlgorithmES384:
 		return jwt.SigningMethodES384, nil
-	case domain.AlgorithmES521:
+	case domain.AlgorithmES512:
 		return jwt.SigningMethodES512, nil
 	default:
 		return nil, fmt.Errorf("unsupported key algorithm: %s: %w", keyAlgorithm, domain.ErrNoSigningMethodFound)
