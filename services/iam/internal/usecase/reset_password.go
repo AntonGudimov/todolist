@@ -2,8 +2,8 @@ package usecase
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"time"
-	"todolist/internal/domain"
 
 	"golang.org/x/crypto/bcrypt"
 )

@@ -1,7 +1,7 @@
 package fakes
 
 import (
-	"todolist/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 
 	"github.com/google/uuid"
 )

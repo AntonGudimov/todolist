@@ -2,9 +2,9 @@ package auth
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/postgres/generated"
 	"testing"
-	"todolist/internal/domain"
-	"todolist/internal/infrastructure/postgres/generated"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/suite"

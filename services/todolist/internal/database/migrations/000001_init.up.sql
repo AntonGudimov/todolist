@@ -1,0 +1,1 @@
+-- Initial placeholder migration; todo list and item tables will be added with the domain model.

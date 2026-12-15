@@ -1,6 +1,10 @@
-module todolist
+module github.com/AntonGudimov/todolist/services/iam
 
 go 1.26.3
+
+require github.com/AntonGudimov/todolist v0.0.0
+
+replace github.com/AntonGudimov/todolist => ../../
 
 require (
 	github.com/gin-gonic/gin v1.12.0

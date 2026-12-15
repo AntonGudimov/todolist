@@ -3,10 +3,10 @@ package auth
 import (
 	"errors"
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"todolist/internal/domain"
 
 	"github.com/stretchr/testify/mock"
 )

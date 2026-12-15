@@ -2,10 +2,10 @@ package auth
 
 import (
 	"errors"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"net/http"
 	"time"
-	"todolist/internal/domain"
-	"todolist/internal/usecase"
 
 	"github.com/gin-gonic/gin"
 )

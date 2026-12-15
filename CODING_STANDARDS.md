@@ -4,10 +4,11 @@ Standards enforced during code review. Keep changes aligned with the existing se
 
 ## Architecture & Layering
 
+- Shared service-agnostic runtime code lives in `pkg/` (`application`, `scheduler`, `closer`, `logging`, `httpserver`) and is imported via the root module `github.com/AntonGudimov/todolist`. Services are separate Go modules (`services/<name>/go.mod`) wired together by `go.work`.
 - Each microservice lives in `services/<name>` and follows `cmd/` → `internal/transport/` → `internal/usecase/` → `internal/domain/`, with implementations in `internal/infrastructure/`.
 - `internal/domain` defines entities and interfaces (`KeyStore`, `JWTService`, `UnitOfWork`) and never imports `usecase`, `transport`, or `infrastructure`.
 - `internal/transport/http` handlers depend on `usecase` interfaces, never on concrete infrastructure types.
-- Wire dependencies in `cmd/server/main.go` via constructors (`New<Service>`, `New<Handler>`).
+- Wire dependencies in `cmd/server/main.go` via constructors (`New<Service>`, `New<Handler>`), running the HTTP server and scheduler through `pkg/application.App`.
 
 ## HTTP Transport
 

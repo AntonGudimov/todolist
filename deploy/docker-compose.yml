@@ -19,26 +19,26 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-  
+
   iam_migrate:
     restart: "no"
     build:
-      context: ../services/iam
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: services/iam/Dockerfile
       target: migrate
     env_file:
       - ../services/iam/.env
     depends_on:
       iam_db:
         condition: service_healthy
-  
+
   iam:
     container_name: iam
     hostname: iam.lan
     restart: unless-stopped
     build:
-      context: ../services/iam
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: services/iam/Dockerfile
       target: server
     ports:
       - 8000:8000
@@ -58,6 +58,65 @@ services:
       retries: 3
       start_period: 5s
 
+  todolist_db:
+    container_name: todolist-db
+    hostname: todolist-db.lan
+    restart: unless-stopped
+    image: postgres:18.4
+    ports:
+      - 5433:5432
+    volumes:
+      - todolist_pg_data:/var/lib/postgresql/18/docker
+    env_file:
+      - ../services/todolist/.env
+    environment:
+      - POSTGRES_USER=${TODOLIST_DATABASE_USER}
+      - POSTGRES_PASSWORD=${TODOLIST_DATABASE_PASSWORD}
+      - POSTGRES_DB=${TODOLIST_DATABASE_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d todolist"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  todolist_migrate:
+    restart: "no"
+    build:
+      context: ..
+      dockerfile: services/todolist/Dockerfile
+      target: migrate
+    env_file:
+      - ../services/todolist/.env
+    depends_on:
+      todolist_db:
+        condition: service_healthy
+
+  todolist:
+    container_name: todolist
+    hostname: todolist.lan
+    restart: unless-stopped
+    build:
+      context: ..
+      dockerfile: services/todolist/Dockerfile
+      target: server
+    ports:
+      - 8001:8001
+    env_file:
+      - ../services/todolist/.env
+    depends_on:
+      todolist_db:
+        condition: service_healthy
+      todolist_migrate:
+        condition: service_completed_successfully
+      iam:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8001/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
   gateway:
     container_name: gateway
     restart: unless-stopped
@@ -69,6 +128,9 @@ services:
     depends_on:
       iam:
         condition: service_healthy
+      todolist:
+        condition: service_healthy
 
 volumes:
   iam_pg_data:
+  todolist_pg_data:

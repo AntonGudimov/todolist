@@ -3,8 +3,13 @@ package configs
 import (
 	"time"
 
+	"github.com/AntonGudimov/todolist/pkg/httpserver"
+	"github.com/AntonGudimov/todolist/pkg/logging"
 	"github.com/ilyakaznacheev/cleanenv"
 )
+
+type HostConfig = httpserver.Config
+type LoggerConfig = logging.LoggerConfig
 
 type Config struct {
 	ShutdownTimeout                 time.Duration `env:"SHUTDOWN_TIMEOUT"`

@@ -2,12 +2,12 @@ package usecase
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/testutil/fakes"
 	"io"
 	"log/slog"
 	"testing"
 	"time"
-	"todolist/internal/configs"
-	"todolist/internal/testutil/fakes"
 
 	"github.com/stretchr/testify/suite"
 )

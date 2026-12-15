@@ -2,7 +2,7 @@ package mocks
 
 import (
 	"context"
-	"todolist/internal/usecase"
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 
 	"github.com/stretchr/testify/mock"
 )

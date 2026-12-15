@@ -2,9 +2,9 @@ package jwt
 
 import (
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"time"
-	"todolist/internal/configs"
-	"todolist/internal/domain"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"

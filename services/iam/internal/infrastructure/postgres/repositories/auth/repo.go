@@ -1,8 +1,8 @@
 package auth
 
 import (
-	"todolist/internal/domain"
-	"todolist/internal/infrastructure/postgres/generated"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/postgres/generated"
 )
 
 type AuthPostgresRepository struct {

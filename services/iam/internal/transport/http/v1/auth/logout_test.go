@@ -1,9 +1,9 @@
 package auth
 
 import (
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"net/http"
 	"net/http/httptest"
-	"todolist/internal/usecase"
 
 	"github.com/stretchr/testify/mock"
 )

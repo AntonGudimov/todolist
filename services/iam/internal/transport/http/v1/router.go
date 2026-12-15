@@ -1,7 +1,7 @@
 package v1
 
 import (
-	"todolist/internal/transport/http/v1/auth"
+	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http/v1/auth"
 
 	"github.com/gin-gonic/gin"
 )

@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [iam]
+        service: [pkg, iam, todolist]
 
     steps:
       - name: Checkout repository
@@ -30,13 +30,13 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: services/${{ matrix.service }}/go.mod
+          go-version-file: ${{ matrix.service == 'pkg' && 'go.mod' || format('services/{0}/go.mod', matrix.service) }}
           cache: true
-          cache-dependency-path: services/${{ matrix.service }}/go.sum
+          cache-dependency-path: ${{ matrix.service == 'pkg' && 'go.sum' || format('services/{0}/go.sum', matrix.service) }}
 
       - name: Check formatting
         run: make fmt-${{ matrix.service }}
-      
+
       - name: Vet
         run: make vet-${{ matrix.service }}
 
@@ -44,7 +44,8 @@ jobs:
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
-          working-directory: services/${{ matrix.service }}
+          working-directory: ${{ matrix.service == 'pkg' && '.' || format('services/{0}', matrix.service) }}
+          args: ${{ matrix.service == 'pkg' && '-- ./pkg/...' || '' }}
 
   build-and-test:
     name: Build and test - ${{ matrix.service }}
@@ -53,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [iam]
+        service: [pkg, iam, todolist]
 
     steps:
       - name: Checkout repository
@@ -62,14 +63,14 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: services/${{ matrix.service }}/go.mod
+          go-version-file: ${{ matrix.service == 'pkg' && 'go.mod' || format('services/{0}/go.mod', matrix.service) }}
           cache: true
-          cache-dependency-path: services/${{ matrix.service }}/go.sum
+          cache-dependency-path: ${{ matrix.service == 'pkg' && 'go.sum' || format('services/{0}/go.sum', matrix.service) }}
 
       - name: Build
-        working-directory: services/${{ matrix.service }}
-        run: go build -v ./...
+        working-directory: ${{ matrix.service == 'pkg' && '.' || format('services/{0}', matrix.service) }}
+        run: ${{ matrix.service == 'pkg' && 'go build -v ./pkg/...' || 'go build -v ./...' }}
 
       - name: Test
-        working-directory: services/${{ matrix.service }}
-        run: go test -v ./...
+        working-directory: ${{ matrix.service == 'pkg' && '.' || format('services/{0}', matrix.service) }}
+        run: ${{ matrix.service == 'pkg' && 'go test -v ./pkg/...' || 'go test -v ./...' }}

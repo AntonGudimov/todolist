@@ -4,9 +4,13 @@ FROM golang:1.27-alpine AS builder
 WORKDIR /src
 
 COPY go.mod go.sum ./
-RUN go mod download
+COPY services/iam/go.mod services/iam/go.sum ./services/iam/
 
-COPY . .
+COPY pkg ./pkg
+COPY services/iam ./services/iam
+
+ENV GOWORK=off
+WORKDIR /src/services/iam
 
 ARG BUILD_DIR=/usr/local/bin
 

@@ -5,20 +5,22 @@ import (
 	"log"
 	"os/signal"
 	"syscall"
-	"todolist/internal/application"
-	"todolist/internal/closer"
-	"todolist/internal/configs"
-	"todolist/internal/infrastructure/jwt"
-	"todolist/internal/infrastructure/postgres"
-	"todolist/internal/infrastructure/smtp"
-	"todolist/internal/logging"
-	"todolist/internal/scheduler"
-	"todolist/internal/scheduler/jobs"
-	"todolist/internal/transport/http"
-	"todolist/internal/transport/http/health"
-	"todolist/internal/transport/http/jwks"
-	v1Auth "todolist/internal/transport/http/v1/auth"
-	"todolist/internal/usecase"
+
+	"github.com/AntonGudimov/todolist/pkg/application"
+	"github.com/AntonGudimov/todolist/pkg/closer"
+	"github.com/AntonGudimov/todolist/pkg/httpserver"
+	"github.com/AntonGudimov/todolist/pkg/httpserver/health"
+	"github.com/AntonGudimov/todolist/pkg/logging"
+	"github.com/AntonGudimov/todolist/pkg/scheduler"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/jwt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/postgres"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/smtp"
+	"github.com/AntonGudimov/todolist/services/iam/internal/jobs"
+	transport "github.com/AntonGudimov/todolist/services/iam/internal/transport/http"
+	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http/jwks"
+	v1Auth "github.com/AntonGudimov/todolist/services/iam/internal/transport/http/v1/auth"
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -70,16 +72,17 @@ func main() {
 	paswordResetTokenCleanUp := usecase.NewPasswordResetCleanup(uow, config.PasswordResetTokenCleanUpConfig, logger)
 	refreshTokenCleanup := usecase.NewRefreshTokenCleanup(uow, config.RefreshTokenCleanUpConfig, logger)
 
-	httpApp := http.NewApp(config.Host, logger, authHandlerV1, healthHandler, jwksHandler, config.ShutdownTimeout/3)
-	jobs := []scheduler.Job{
+	router := transport.NewRouter(logger, authHandlerV1, healthHandler, jwksHandler)
+	httpApp := httpserver.New(config.Host, router, logger, config.ShutdownTimeout/3)
+	jobList := []scheduler.Job{
 		jobs.GetKeyReloaderJob(ctx, keyStore, config.KeyReloader, logger),
 		jobs.GetEmailVerificationCleanUpJob(ctx, emailVerificationCleanUp, config.EmailVerifcationCleanup, logger),
 		jobs.GetPasswordResetTokenCleanUpJob(ctx, paswordResetTokenCleanUp, config.PasswordResetTokenCleanUpConfig, logger),
 		jobs.GetRefreshTokenCleanUpJob(ctx, refreshTokenCleanup, config.RefreshTokenCleanUpConfig, logger),
 	}
-	scheduler := scheduler.NewScheduler(jobs, logger)
+	jobScheduler := scheduler.NewScheduler(jobList, logger)
 	components := []application.Component{
-		httpApp, scheduler,
+		httpApp, jobScheduler,
 	}
 	app := application.New(components, cleanup, logger, config.ShutdownTimeout)
 	runErr := app.Run(ctx)

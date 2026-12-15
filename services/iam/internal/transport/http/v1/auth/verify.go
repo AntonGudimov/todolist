@@ -2,8 +2,8 @@ package auth
 
 import (
 	"errors"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"net/http"
-	"todolist/internal/domain"
 
 	"github.com/gin-gonic/gin"
 )

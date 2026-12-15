@@ -1,8 +1,8 @@
 package auth
 
 import (
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"log/slog"
-	"todolist/internal/usecase"
 )
 
 type AuthHandler struct {

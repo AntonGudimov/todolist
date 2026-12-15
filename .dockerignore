@@ -1,0 +1,9 @@
+.git
+.gitignore
+.github
+deploy
+
+**/.env
+**/.env.*
+**/keys/
+**/*_test.go

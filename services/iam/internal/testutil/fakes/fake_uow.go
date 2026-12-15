@@ -2,7 +2,7 @@ package fakes
 
 import (
 	"context"
-	"todolist/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 )
 
 type FakeUnitOfWork struct {

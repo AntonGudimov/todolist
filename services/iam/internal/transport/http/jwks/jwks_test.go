@@ -3,14 +3,14 @@ package jwks
 import (
 	"encoding/json"
 	"errors"
+	"github.com/AntonGudimov/todolist/pkg/httpserver/middleware"
+	"github.com/AntonGudimov/todolist/services/iam/internal/testutil/mocks"
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-	"todolist/internal/testutil/mocks"
-	"todolist/internal/transport/http/middleware"
-	"todolist/internal/usecase"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/mock"

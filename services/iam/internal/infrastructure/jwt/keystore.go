@@ -3,11 +3,11 @@ package jwt
 import (
 	"cmp"
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync"
-	"todolist/internal/domain"
 )
 
 type FileKeyStore struct {
