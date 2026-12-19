@@ -71,7 +71,6 @@ func main() {
 		config.Host,
 		logger,
 		http.RegisterRoutes(authHandlerV1, jwksHandler),
-		config.ShutdownTimeout/3,
 	)
 	jobs := []scheduler.Job{
 		jobs.GetKeyReloaderJob(keyStore, config.KeyReloader),

@@ -38,7 +38,6 @@ func main() {
 		func(router *gin.Engine) {
 			router.GET("/ping", pingHandler.Ping)
 		},
-		config.ShutdownTimeout/3,
 	)
 	sched := scheduler.NewScheduler(nil, logger)
 

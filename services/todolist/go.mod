@@ -3,11 +3,11 @@ module github.com/AntonGudimov/todolist/services/todolist
 go 1.26.3
 
 require (
-	github.com/AntonGudimov/todolist/libs/application v0.0.0-00010101000000-000000000000
+	github.com/AntonGudimov/todolist/libs/application v0.0.0
 	github.com/AntonGudimov/todolist/libs/closer v0.0.0
-	github.com/AntonGudimov/todolist/libs/httpserver v0.0.0-00010101000000-000000000000
+	github.com/AntonGudimov/todolist/libs/httpserver v0.0.0
 	github.com/AntonGudimov/todolist/libs/logging v0.0.0
-	github.com/AntonGudimov/todolist/libs/scheduler v0.0.0-00010101000000-000000000000
+	github.com/AntonGudimov/todolist/libs/scheduler v0.0.0
 	github.com/gin-gonic/gin v1.12.0
 	github.com/ilyakaznacheev/cleanenv v1.5.0
 	github.com/stretchr/testify v1.11.1

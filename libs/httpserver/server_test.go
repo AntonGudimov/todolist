@@ -85,7 +85,6 @@ func TestServerRunAndGracefulShutdown(t *testing.T) {
 		func(r *gin.Engine) {
 			r.GET("/ping", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"message": "pong"}) })
 		},
-		time.Second,
 	)
 
 	runDone := make(chan error, 1)

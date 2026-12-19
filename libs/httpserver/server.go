@@ -5,20 +5,17 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"time"
 )
 
 type Server struct {
-	logger          *slog.Logger
-	server          *http.Server
-	shutdownTimeout time.Duration
+	logger *slog.Logger
+	server *http.Server
 }
 
 func NewServer(
 	config HostConfig,
 	logger *slog.Logger,
 	registerRoutes RouteRegistrar,
-	shutdownTimeout time.Duration,
 ) *Server {
 	return &Server{
 		logger: logger.With(slog.String("component", "http server")),
@@ -26,7 +23,6 @@ func NewServer(
 			Addr:    config.GetUrl(),
 			Handler: NewRouter(logger, registerRoutes).Handler(),
 		},
-		shutdownTimeout: shutdownTimeout,
 	}
 }
 
