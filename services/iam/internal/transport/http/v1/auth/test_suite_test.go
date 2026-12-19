@@ -2,8 +2,7 @@ package auth
 
 import (
 	"context"
-	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
-	"github.com/AntonGudimov/todolist/services/iam/internal/logging"
+	"github.com/AntonGudimov/todolist/libs/logging"
 	"github.com/AntonGudimov/todolist/services/iam/internal/testutil/mocks"
 	"testing"
 
@@ -22,7 +21,7 @@ type AuthHandlerSuite struct {
 
 func (h *AuthHandlerSuite) SetupTest() {
 	mockAuthService := mocks.NewMockAuthService()
-	logger, _ := logging.GetLogger(configs.LoggerConfig{Level: "info"})
+	logger := logging.New(logging.Config{Level: "info"})
 	authHandler := NewAuthHandler(mockAuthService, logger)
 	router := gin.New()
 	router.POST(

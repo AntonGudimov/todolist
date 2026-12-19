@@ -3,5 +3,7 @@ go 1.26.3
 use (
 	./libs/application
 	./libs/closer
+	./libs/httpserver
+	./libs/logging
 	./services/iam
 )

@@ -23,8 +23,8 @@ services:
   iam_migrate:
     restart: "no"
     build:
-      context: ../services/iam
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: services/iam/Dockerfile
       target: migrate
     env_file:
       - ../services/iam/.env
@@ -37,8 +37,8 @@ services:
     hostname: iam.lan
     restart: unless-stopped
     build:
-      context: ../services/iam
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: services/iam/Dockerfile
       target: server
     ports:
       - 8000:8000

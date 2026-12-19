@@ -1,0 +1,12 @@
+.git
+.gitignore
+.github
+.vscode
+docs
+services/todolist
+.env
+.env.*
+services/*/.env
+services/*/.env.*
+services/iam/keys/
+**/*_test.go

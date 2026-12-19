@@ -1,14 +1,13 @@
-package middleware
+package httpserver
 
 import (
-	"context"
-	"github.com/AntonGudimov/todolist/services/iam/internal/constants"
 	"log/slog"
 	"time"
 
-	"github.com/google/uuid"
+	"github.com/AntonGudimov/todolist/libs/logging"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 func RequestIDMiddleware() gin.HandlerFunc {
@@ -17,13 +16,9 @@ func RequestIDMiddleware() gin.HandlerFunc {
 		if requestID == "" {
 			requestID = uuid.New().String()
 		}
-		c.Set(constants.RequestIDKey, requestID)
-		ctx := context.WithValue(
-			c.Request.Context(),
-			constants.RequestIDKey,
-			requestID,
+		c.Request = c.Request.WithContext(
+			logging.WithRequestID(c.Request.Context(), requestID),
 		)
-		c.Request = c.Request.WithContext(ctx)
 		c.Header("X-Request-ID", requestID)
 		c.Next()
 	}
@@ -35,9 +30,7 @@ func SlogMiddleware(logger *slog.Logger) gin.HandlerFunc {
 
 		c.Next()
 
-		requestID, _ := c.Get(constants.RequestIDKey)
-		logger.Info("http request completed",
-			slog.String(string(constants.RequestIDKey), requestID.(string)),
+		logger.InfoContext(c.Request.Context(), "http request completed",
 			slog.String("method", c.Request.Method),
 			slog.String("path", c.Request.URL.Path),
 			slog.Int("status", c.Writer.Status()),

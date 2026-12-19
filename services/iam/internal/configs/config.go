@@ -3,13 +3,15 @@ package configs
 import (
 	"time"
 
+	"github.com/AntonGudimov/todolist/libs/httpserver"
+	"github.com/AntonGudimov/todolist/libs/logging"
 	"github.com/ilyakaznacheev/cleanenv"
 )
 
 type Config struct {
 	ShutdownTimeout                 time.Duration `env:"SHUTDOWN_TIMEOUT"`
 	Database                        DatabaseConfig
-	Host                            HostConfig
+	Host                            httpserver.HostConfig
 	Email                           EmailConfig
 	Auth                            AuthConfig
 	JWT                             JWTConfig
@@ -18,7 +20,7 @@ type Config struct {
 	EmailVerifcationCleanup         EmailVerifcationCleanUpConfig
 	PasswordResetTokenCleanUpConfig PasswordResetTokenCleanUpConfig
 	RefreshTokenCleanUpConfig       RefreshTokenCleanUpConfig
-	Logger                          LoggerConfig
+	Logger                          logging.Config
 }
 
 func NewConfig() (*Config, error) {

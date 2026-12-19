@@ -1,4 +1,4 @@
-package configs
+package httpserver
 
 import "fmt"
 
@@ -8,9 +8,5 @@ type HostConfig struct {
 }
 
 func (c *HostConfig) GetUrl() string {
-	return fmt.Sprintf(
-		"%v:%v",
-		c.HostName,
-		c.HostPort,
-	)
+	return fmt.Sprintf("%v:%v", c.HostName, c.HostPort)
 }

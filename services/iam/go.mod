@@ -20,6 +20,8 @@ require (
 	dario.cat/mergo v1.0.2 // indirect
 	github.com/AntonGudimov/todolist/libs/application v0.0.0
 	github.com/AntonGudimov/todolist/libs/closer v0.0.0
+	github.com/AntonGudimov/todolist/libs/httpserver v0.0.0
+	github.com/AntonGudimov/todolist/libs/logging v0.0.0
 	github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c // indirect
 	github.com/BurntSushi/toml v1.2.1 // indirect
 	github.com/Microsoft/go-winio v0.6.2 // indirect
@@ -106,3 +108,7 @@ require (
 replace github.com/AntonGudimov/todolist/libs/application => ../../libs/application
 
 replace github.com/AntonGudimov/todolist/libs/closer => ../../libs/closer
+
+replace github.com/AntonGudimov/todolist/libs/httpserver => ../../libs/httpserver
+
+replace github.com/AntonGudimov/todolist/libs/logging => ../../libs/logging

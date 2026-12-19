@@ -3,8 +3,8 @@ package jwks
 import (
 	"encoding/json"
 	"errors"
+	"github.com/AntonGudimov/todolist/libs/httpserver"
 	"github.com/AntonGudimov/todolist/services/iam/internal/testutil/mocks"
-	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http/middleware"
 	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"io"
 	"log/slog"
@@ -33,8 +33,8 @@ func (s *JWKSHandlerSuite) SetupTest() {
 	router := gin.New()
 	router.GET(
 		"/.well-known/jwks.json",
-		middleware.RequestIDMiddleware(),
-		middleware.SlogMiddleware(logger),
+		httpserver.RequestIDMiddleware(),
+		httpserver.SlogMiddleware(logger),
 		handler.JWKS,
 	)
 
