@@ -2,12 +2,12 @@ package auth
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/database"
 	"log"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
-	"todolist/internal/database"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"

@@ -3,9 +3,9 @@ package auth
 import (
 	"context"
 	"errors"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/postgres/generated"
 	"time"
-	"todolist/internal/domain"
-	"todolist/internal/infrastructure/postgres/generated"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"

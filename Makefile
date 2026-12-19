@@ -1,26 +1,24 @@
-.PHONY: fmt fmt-iam vet vet-iam lint lint-iam test test-iam
+.PHONY: fmt vet lint test
 
+MODULES := $(shell go list -f '{{.Dir}}' -m)
 
 fmt:
-	$(MAKE) fmt-iam
-
-fmt-iam:
-	cd services/iam && files=$$(gofmt -l .) && [ -z "$$files" ] || { printf 'Unformatted Go files:\n%s\n' "$$files"; exit 1; }
+	@for dir in $(MODULES); do \
+		files=$$(cd $$dir && gofmt -l .) && \
+		if [ -n "$$files" ]; then printf 'Unformatted Go files in %s:\n%s\n' "$$dir" "$$files"; exit 1; fi; \
+	done
 
 vet:
-	$(MAKE) vet-iam
-
-vet-iam:
-	cd services/iam && go vet ./...
+	@for dir in $(MODULES); do \
+		(cd $$dir && go vet ./...) || exit 1; \
+	done
 
 lint:
-	$(MAKE) lint-iam
-
-lint-iam:
-	cd services/iam && golangci-lint run
+	@for dir in $(MODULES); do \
+		(cd $$dir && golangci-lint run) || exit 1; \
+	done
 
 test:
-	$(MAKE) test-iam
-
-test-iam:
-	cd services/iam && go test ./...
+	@for dir in $(MODULES); do \
+		(cd $$dir && go test -timeout 120s -race ./...) || exit 1; \
+	done

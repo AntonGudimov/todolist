@@ -1,6 +1,6 @@
 package fakes
 
-import "todolist/internal/domain"
+import "github.com/AntonGudimov/todolist/services/iam/internal/domain"
 
 type FakeKeyStore struct {
 	key                    domain.Key

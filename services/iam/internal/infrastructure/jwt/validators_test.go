@@ -2,10 +2,10 @@ package jwt
 
 import (
 	"crypto/elliptic"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"os"
 	"path/filepath"
 	"testing"
-	"todolist/internal/domain"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

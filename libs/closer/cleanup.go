@@ -21,31 +21,29 @@ func (c *Cleanup) Add(closerFn CloserFunc) {
 }
 
 func (c *Cleanup) Close(ctx context.Context) error {
-	var errs []error
-	closeCh := make(chan struct{}, 1)
-
 	c.mutex.Lock()
 	closers := c.closers
 	c.closers = nil
 	c.mutex.Unlock()
 
+	errs := make([]error, len(closers))
+	done := make(chan struct{})
+
 	go func() {
 		var wg sync.WaitGroup
-		for _, closer := range slices.Backward(closers) {
+		for i, closerFn := range slices.Backward(closers) {
 			wg.Go(func() {
-				if err := closer(); err != nil {
-					errs = append(errs, err)
-				}
+				errs[i] = closerFn()
 			})
 		}
 		wg.Wait()
-		closeCh <- struct{}{}
+		close(done)
 	}()
 
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
-	case <-closeCh:
+	case <-done:
 		return errors.Join(errs...)
 	}
 }

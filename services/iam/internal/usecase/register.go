@@ -3,9 +3,9 @@ package usecase
 import (
 	"context"
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"net/url"
 	"time"
-	"todolist/internal/domain"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"

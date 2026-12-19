@@ -4,6 +4,14 @@ TodoList is an application for creating todo lists. The IAM service authenticate
 
 ## Language
 
+**IAM**:
+The Identity and Access Management service that authenticates users and issues **Access Tokens**.
+_Avoid_: Auth service, identity service
+
+**Todo Service**:
+The microservice that manages todo lists and verifies **Access Tokens** issued by **IAM**.
+_Avoid_: TodoList microservice, task service
+
 **Access Token**:
 A short-lived JWT issued by **IAM** that identifies a user and is verified by relying services such as the todo service.
 _Avoid_: Session token, user verification token

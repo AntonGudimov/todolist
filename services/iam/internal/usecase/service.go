@@ -2,8 +2,8 @@ package usecase
 
 import (
 	"context"
-	"todolist/internal/configs"
-	"todolist/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 )
 
 type AuthService interface {

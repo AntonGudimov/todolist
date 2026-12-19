@@ -2,10 +2,10 @@ package jobs
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/scheduler"
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"log/slog"
-	"todolist/internal/configs"
-	"todolist/internal/scheduler"
-	"todolist/internal/usecase"
 )
 
 func GetEmailVerificationCleanUpJob(

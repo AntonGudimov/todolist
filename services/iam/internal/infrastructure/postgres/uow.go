@@ -2,9 +2,9 @@ package postgres
 
 import (
 	"context"
-	"todolist/internal/domain"
-	"todolist/internal/infrastructure/postgres/generated"
-	"todolist/internal/infrastructure/postgres/repositories/auth"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/postgres/generated"
+	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/postgres/repositories/auth"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

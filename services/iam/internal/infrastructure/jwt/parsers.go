@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
-	"todolist/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 )
 
 func parsePrivateKey(data []byte) (crypto.PrivateKey, error) {

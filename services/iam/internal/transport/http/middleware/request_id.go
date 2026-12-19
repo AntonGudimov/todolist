@@ -2,9 +2,9 @@ package middleware
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/constants"
 	"log/slog"
 	"time"
-	"todolist/internal/constants"
 
 	"github.com/google/uuid"
 

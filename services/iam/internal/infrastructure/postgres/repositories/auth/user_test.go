@@ -1,8 +1,8 @@
 package auth
 
 import (
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"time"
-	"todolist/internal/domain"
 
 	"github.com/google/uuid"
 )

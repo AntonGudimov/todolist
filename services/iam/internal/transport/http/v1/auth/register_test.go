@@ -3,10 +3,10 @@ package auth
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"net/http"
 	"net/http/httptest"
-	"todolist/internal/domain"
-	"todolist/internal/usecase"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"

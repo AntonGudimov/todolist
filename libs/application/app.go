@@ -7,27 +7,37 @@ import (
 	"log/slog"
 	"sync"
 	"time"
-	"todolist/internal/closer"
+
+	"github.com/AntonGudimov/todolist/libs/closer"
 )
 
 type App struct {
 	logger          *slog.Logger
 	components      []Component
-	closer          *closer.Cleanup
+	cleanup         *closer.Cleanup
 	shutdownTimeout time.Duration
 }
 
-func New(components []Component, closer *closer.Cleanup, logger *slog.Logger, ShutdownTimeout time.Duration) *App {
-	return &App{components: components, closer: closer, logger: logger, shutdownTimeout: ShutdownTimeout}
+func New(
+	components []Component,
+	cleanup *closer.Cleanup,
+	logger *slog.Logger,
+	shutdownTimeout time.Duration,
+) *App {
+	return &App{
+		components:      components,
+		cleanup:         cleanup,
+		logger:          logger,
+		shutdownTimeout: shutdownTimeout,
+	}
 }
 
 func (a *App) Run(parentCtx context.Context) error {
 	a.logger.Info("starting up application")
 	runCtx, runCancel := context.WithCancel(context.Background())
 	defer runCancel()
-	errCh := make(chan error, len(a.components))
 
-	// start each component
+	errCh := make(chan error, len(a.components))
 	var wg sync.WaitGroup
 	for _, component := range a.components {
 		wg.Go(func() {
@@ -36,62 +46,56 @@ func (a *App) Run(parentCtx context.Context) error {
 			}
 		})
 	}
-	var runtimeErr error
-	var shutdownErr error
-	var cleanupErr error
 
+	var runtimeErr error
 	select {
 	case <-parentCtx.Done():
 		a.logger.Info("received shutdown request")
 	case err := <-errCh:
-		runtimeErr = errors.Join(err)
+		runtimeErr = err
 	}
 
-	// stop all components
 	a.logger.Info("shutting down application")
 	shutdownCtx, shutdownCancel := context.WithTimeout(
 		context.Background(), a.shutdownTimeout,
 	)
 	defer shutdownCancel()
-	shutdownErr = a.shutdownComponents(shutdownCtx)
+
+	shutdownErr := a.shutdownComponents(shutdownCtx)
+	runCancel()
+
 	runDone := make(chan struct{})
 	go func() {
-		runCancel()
 		wg.Wait()
-		close(errCh)
 		close(runDone)
 	}()
 
 	select {
 	case <-runDone:
-		// Collect errors from all components.
+		close(errCh)
 		for err := range errCh {
 			runtimeErr = errors.Join(runtimeErr, err)
 		}
 
-		// Close dependencies only after all components have stopped.
-		if err := a.closer.Close(shutdownCtx); err != nil {
-			cleanupErr = errors.Join(
-				cleanupErr,
-				fmt.Errorf("close dependencies: %w", err),
-			)
+		var cleanupErr error
+		if err := a.cleanup.Close(shutdownCtx); err != nil {
+			cleanupErr = fmt.Errorf("close dependencies: %w", err)
 		}
+		return errors.Join(runtimeErr, shutdownErr, cleanupErr)
+	case <-shutdownCtx.Done():
 		return errors.Join(
 			runtimeErr,
 			shutdownErr,
-			cleanupErr,
+			fmt.Errorf("waiting for components to stop exceeded context deadline: %w", shutdownCtx.Err()),
 		)
-	case <-shutdownCtx.Done():
-		return errors.Join(runtimeErr, shutdownErr)
 	}
 }
 
 func (a *App) shutdownComponents(ctx context.Context) error {
 	var wg sync.WaitGroup
-	var shutdownErr error
 	var mu sync.Mutex
+	var shutdownErr error
 
-	// shutdown the components
 	for _, component := range a.components {
 		wg.Go(func() {
 			if err := component.Shutdown(ctx); err != nil {
@@ -112,9 +116,11 @@ func (a *App) shutdownComponents(ctx context.Context) error {
 	case <-done:
 		return shutdownErr
 	case <-ctx.Done():
+		mu.Lock()
+		defer mu.Unlock()
 		return errors.Join(
 			shutdownErr,
-			fmt.Errorf("shutting down components exceeded context deadline: %v", a.shutdownTimeout),
+			fmt.Errorf("shutting down components exceeded context deadline: %w", ctx.Err()),
 		)
 	}
 }

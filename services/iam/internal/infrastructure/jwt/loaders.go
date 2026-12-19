@@ -2,10 +2,10 @@ package jwt
 
 import (
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"os"
 	"path/filepath"
 	"strings"
-	"todolist/internal/domain"
 )
 
 type KeyMetaData struct {

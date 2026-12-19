@@ -9,7 +9,7 @@ import (
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
 
-	"todolist/internal/database"
+	"github.com/AntonGudimov/todolist/services/iam/internal/database"
 )
 
 func main() {

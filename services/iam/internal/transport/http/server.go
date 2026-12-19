@@ -3,15 +3,15 @@ package http
 import (
 	"context"
 	"errors"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http/health"
+	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http/jwks"
+	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http/middleware"
+	v1 "github.com/AntonGudimov/todolist/services/iam/internal/transport/http/v1"
+	v1Auth "github.com/AntonGudimov/todolist/services/iam/internal/transport/http/v1/auth"
 	"log/slog"
 	"net/http"
 	"time"
-	"todolist/internal/configs"
-	"todolist/internal/transport/http/health"
-	"todolist/internal/transport/http/jwks"
-	"todolist/internal/transport/http/middleware"
-	v1 "todolist/internal/transport/http/v1"
-	v1Auth "todolist/internal/transport/http/v1/auth"
 
 	"github.com/gin-gonic/gin"
 )

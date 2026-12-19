@@ -7,8 +7,8 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"math/big"
-	"todolist/internal/domain"
 )
 
 const jwkUseSignature = "sig"

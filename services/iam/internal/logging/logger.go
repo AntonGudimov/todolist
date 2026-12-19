@@ -1,10 +1,10 @@
 package logging
 
 import (
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
 	"log/slog"
 	"os"
 	"strings"
-	"todolist/internal/configs"
 )
 
 func GetLogger(loggerConfig configs.LoggerConfig) (*slog.Logger, error) {

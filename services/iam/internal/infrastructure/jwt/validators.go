@@ -4,9 +4,9 @@ import (
 	"crypto/ecdsa"
 	"crypto/rsa"
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"os"
 	"path/filepath"
-	"todolist/internal/domain"
 )
 
 func validateKey(key *domain.Key) error {

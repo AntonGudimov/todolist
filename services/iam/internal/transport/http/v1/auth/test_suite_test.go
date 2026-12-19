@@ -2,10 +2,10 @@ package auth
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/logging"
+	"github.com/AntonGudimov/todolist/services/iam/internal/testutil/mocks"
 	"testing"
-	"todolist/internal/configs"
-	"todolist/internal/logging"
-	"todolist/internal/testutil/mocks"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/suite"

@@ -3,11 +3,11 @@ package usecase
 import (
 	"context"
 	"fmt"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"log/slog"
 	"strings"
 	"time"
-	"todolist/internal/configs"
-	"todolist/internal/domain"
 )
 
 type EmailVerificationCleanup struct {

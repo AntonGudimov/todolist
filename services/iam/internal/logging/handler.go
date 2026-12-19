@@ -2,8 +2,8 @@ package logging
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/constants"
 	"log/slog"
-	"todolist/internal/constants"
 )
 
 type ContextJsonHandler struct {

@@ -1,4 +1,4 @@
-module todolist
+module github.com/AntonGudimov/todolist/services/iam
 
 go 1.26.3
 
@@ -18,6 +18,8 @@ require (
 
 require (
 	dario.cat/mergo v1.0.2 // indirect
+	github.com/AntonGudimov/todolist/libs/application v0.0.0
+	github.com/AntonGudimov/todolist/libs/closer v0.0.0
 	github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c // indirect
 	github.com/BurntSushi/toml v1.2.1 // indirect
 	github.com/Microsoft/go-winio v0.6.2 // indirect
@@ -100,3 +102,7 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	olympos.io/encoding/edn v0.0.0-20201019073823-d3554ca0b0a3 // indirect
 )
+
+replace github.com/AntonGudimov/todolist/libs/application => ../../libs/application
+
+replace github.com/AntonGudimov/todolist/libs/closer => ../../libs/closer

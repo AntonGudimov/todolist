@@ -1,8 +1,8 @@
 package auth
 
 import (
+	"github.com/AntonGudimov/todolist/services/iam/internal/usecase"
 	"net/http"
-	"todolist/internal/usecase"
 
 	"github.com/gin-gonic/gin"
 )

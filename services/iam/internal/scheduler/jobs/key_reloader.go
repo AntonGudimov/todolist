@@ -2,10 +2,10 @@ package jobs
 
 import (
 	"context"
+	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
+	"github.com/AntonGudimov/todolist/services/iam/internal/scheduler"
 	"log/slog"
-	"todolist/internal/configs"
-	"todolist/internal/domain"
-	"todolist/internal/scheduler"
 )
 
 func GetKeyReloaderJob(ctx context.Context, keystore domain.KeyStore, config configs.KeyReloaderConfig, logger *slog.Logger) scheduler.Job {

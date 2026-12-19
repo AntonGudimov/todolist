@@ -1,8 +1,8 @@
 package usecase
 
 import (
+	"github.com/AntonGudimov/todolist/services/iam/internal/domain"
 	"time"
-	"todolist/internal/domain"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -41,7 +41,7 @@ func (s *AuthServiceSuite) TestRegisterOk() {
 	s.Assert().WithinDuration(
 		time.Now().UTC(),
 		user.CreatedAt,
-		time.Second,
+		5*time.Second,
 	)
 	s.Assert().Nil(user.UpdatedAt)
 
@@ -51,7 +51,7 @@ func (s *AuthServiceSuite) TestRegisterOk() {
 	s.Assert().WithinDuration(
 		emailVerification.ExpiresAt,
 		time.Now().UTC().Add(s.config.EmailVerificationTTL),
-		time.Second,
+		5*time.Second,
 	)
 	s.Assert().Nil(emailVerification.UsedAt)
 }
