@@ -8,6 +8,7 @@ COPY libs/closer/go.mod libs/closer/go.mod
 COPY libs/application/go.mod libs/application/go.mod
 COPY libs/logging/go.mod libs/logging/go.mod
 COPY libs/httpserver/go.mod libs/httpserver/go.mod
+COPY libs/scheduler/go.mod libs/scheduler/go.mod
 COPY services/iam/go.mod services/iam/go.sum services/iam/
 
 RUN cd services/iam && go mod download

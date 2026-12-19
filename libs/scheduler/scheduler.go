@@ -9,7 +9,6 @@ import (
 
 type Job struct {
 	Name     string
-	Logger   *slog.Logger
 	Interval time.Duration
 	Run      func(context.Context) error
 }
@@ -18,20 +17,21 @@ type Scheduler struct {
 	jobs             []Job
 	logger           *slog.Logger
 	stopSchedulingCh chan struct{}
+	stopOnce         sync.Once
 	done             chan struct{}
 	executionCtx     context.Context
 	executionCancel  context.CancelFunc
 }
 
 func NewScheduler(jobs []Job, logger *slog.Logger) *Scheduler {
-	executionCtx, exectionCancel := context.WithCancel(context.Background())
+	executionCtx, executionCancel := context.WithCancel(context.Background())
 	return &Scheduler{
 		jobs:             jobs,
 		logger:           logger.With(slog.String("component", "scheduler")),
 		stopSchedulingCh: make(chan struct{}),
 		done:             make(chan struct{}),
 		executionCtx:     executionCtx,
-		executionCancel:  exectionCancel,
+		executionCancel:  executionCancel,
 	}
 }
 
@@ -48,21 +48,30 @@ func (s *Scheduler) Run(parentCtx context.Context) error {
 		wg.Wait()
 		close(s.done)
 	}()
-	<-parentCtx.Done()
-	return nil
+
+	select {
+	case <-parentCtx.Done():
+		return nil
+	case <-s.done:
+		return nil
+	}
 }
 
 func (s *Scheduler) Shutdown(ctx context.Context) error {
 	s.logger.Info("shutting down")
-	close(s.stopSchedulingCh)
+	s.stopOnce.Do(func() {
+		close(s.stopSchedulingCh)
+	})
+
 	select {
 	case <-s.done:
+		s.executionCancel()
 		s.logger.Info("successfully shut down jobs")
 		return nil
 	case <-ctx.Done():
-		s.logger.Error("shutting down jobs execeeded context deadline")
 		s.executionCancel()
-		return nil
+		s.logger.Error("shutting down jobs exceeded context deadline")
+		return ctx.Err()
 	}
 }
 
@@ -75,18 +84,14 @@ func (s *Scheduler) runJob(job Job) {
 		case <-s.stopSchedulingCh:
 			return
 
+		case <-s.executionCtx.Done():
+			return
+
 		case <-ticker.C:
 			if err := job.Run(s.executionCtx); err != nil {
-				s.logger.Error(
-					"job failed",
-					"job", job.Name,
-					"error", err,
-				)
+				s.logger.Error("job failed", "job", job.Name, "error", err)
 			} else {
-				s.logger.Info(
-					"job succeded",
-					"job", job.Name,
-				)
+				s.logger.Info("job succeeded", "job", job.Name)
 			}
 		}
 	}

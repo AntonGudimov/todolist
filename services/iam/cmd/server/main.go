@@ -10,11 +10,11 @@ import (
 	"github.com/AntonGudimov/todolist/libs/closer"
 	"github.com/AntonGudimov/todolist/libs/httpserver"
 	"github.com/AntonGudimov/todolist/libs/logging"
+	"github.com/AntonGudimov/todolist/libs/scheduler"
 	"github.com/AntonGudimov/todolist/services/iam/internal/configs"
 	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/jwt"
 	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/postgres"
 	"github.com/AntonGudimov/todolist/services/iam/internal/infrastructure/smtp"
-	"github.com/AntonGudimov/todolist/services/iam/internal/scheduler"
 	"github.com/AntonGudimov/todolist/services/iam/internal/scheduler/jobs"
 	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http"
 	"github.com/AntonGudimov/todolist/services/iam/internal/transport/http/jwks"
@@ -74,10 +74,10 @@ func main() {
 		config.ShutdownTimeout/3,
 	)
 	jobs := []scheduler.Job{
-		jobs.GetKeyReloaderJob(ctx, keyStore, config.KeyReloader, logger),
-		jobs.GetEmailVerificationCleanUpJob(ctx, emailVerificationCleanUp, config.EmailVerifcationCleanup, logger),
-		jobs.GetPasswordResetTokenCleanUpJob(ctx, paswordResetTokenCleanUp, config.PasswordResetTokenCleanUpConfig, logger),
-		jobs.GetRefreshTokenCleanUpJob(ctx, refreshTokenCleanup, config.RefreshTokenCleanUpConfig, logger),
+		jobs.GetKeyReloaderJob(keyStore, config.KeyReloader),
+		jobs.GetEmailVerificationCleanUpJob(emailVerificationCleanUp, config.EmailVerifcationCleanup),
+		jobs.GetPasswordResetTokenCleanUpJob(paswordResetTokenCleanUp, config.PasswordResetTokenCleanUpConfig),
+		jobs.GetRefreshTokenCleanUpJob(refreshTokenCleanup, config.RefreshTokenCleanUpConfig),
 	}
 	scheduler := scheduler.NewScheduler(jobs, logger)
 	components := []application.Component{
